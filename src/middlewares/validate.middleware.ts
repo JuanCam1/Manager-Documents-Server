@@ -3,7 +3,7 @@ import type { z } from 'zod'
 
 
 
-export const validate = <T extends z.ZodTypeAny>(schema: T): RequestHandler =>
+export const validate = <T extends z.ZodType>(schema: T): RequestHandler =>
   (req: Request, res: Response, next: NextFunction) => {
 
     const result = schema.safeParse(req.body)

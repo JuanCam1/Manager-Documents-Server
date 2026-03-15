@@ -9,6 +9,7 @@ export class EnvConfig {
   public readonly DB_USERNAME: string;
   public readonly DB_PASSWORD: string;
   public readonly DB_NAME: string;
+  public readonly DATABASE_URL: string;
 
   private constructor() {
     dotenv.config();
@@ -20,6 +21,7 @@ export class EnvConfig {
     this.DB_USERNAME = process.env.DB_USERNAME || "root";
     this.DB_PASSWORD = process.env.DB_PASSWORD || "";
     this.DB_NAME = process.env.DB_NAME || "manager_document";
+    this.DATABASE_URL = process.env.DATABASE_URL || ""
     this.validate();
   }
 
@@ -57,6 +59,10 @@ export class EnvConfig {
 
     if (!this.DB_NAME) {
       throw new Error("DB_NAME is required in environment variables");
+    }
+
+    if (!this.DATABASE_URL) {
+      throw new Error("DATABASE_URL is required in environment variables");
     }
 
   }
