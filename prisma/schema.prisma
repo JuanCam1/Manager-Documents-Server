@@ -1,0 +1,188 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model State {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  users User[]
+  areas Area[]
+
+
+  documentReviews DocumentReview[]
+}
+
+model StateDocument {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  documentTypes DocumentType[]
+
+}
+
+model Role {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+
+  users User[]
+
+}
+
+model Files {
+  id   String    @id @default(cuid())
+  name String @unique
+  url String 
+  type String
+  created_at DateTime @default(now()) @map("created_at")
+
+  documentSubmissions DocumentSubmission[]
+}
+
+model Periodicity {
+  id   String    @id @default(cuid())
+  name String @unique
+}
+
+model Area {
+  id   Int    @id @default(autoincrement())
+  name String @unique
+  description String
+
+  users User[]
+  created_at DateTime @default(now()) @map("created_at")
+
+  stateId        Int      @default(2) @map("state_id")
+  state State @relation(fields: [stateId], references: [id])
+
+  supervisors SupervisorArea[]
+
+}
+
+model SupervisorArea {
+  id   String    @id @default(cuid())
+  areaId Int
+  supervisorId String
+  created_at DateTime @default(now()) @map("created_at")
+
+  area Area @relation(fields: [areaId], references: [id])
+  supervisor User @relation(fields: [supervisorId], references: [id])
+}
+
+model User {
+  id    String     @id @default(cuid())
+  name  String
+  email String  @unique
+  password String
+  created_at DateTime @default(now()) @map("created_at")
+  updated_at DateTime @updatedAt @map("updated_at")
+
+  areaId        Int      @default(1) @map("area_id")
+  area Area @relation(fields: [areaId], references: [id])
+  
+  roleId        Int      @default(2) @map("role_id")
+  role Role @relation(fields: [roleId], references: [id])
+  
+  stateId        Int      @default(2) @map("state_id")
+  state State @relation(fields: [stateId], references: [id])
+
+  documentTypes DocumentType[]
+  supervisorAreas SupervisorArea[]
+  
+  @@index([roleId])
+  @@index([areaId])
+  @@index([stateId])
+  documentSubmissions DocumentSubmission[]
+  documentReviews DocumentReview[]
+}
+
+model DocumentType {
+  id   String    @id @default(cuid())
+  name String @unique
+  description String
+  dayLimit Int
+  created_at DateTime @default(now()) @map("created_at")
+
+  createdById        String      @default("1") @map("created_by_id")
+  createdBy User @relation(fields: [createdById], references: [id])
+
+  stateDocumentId        Int      @default(1) @map("state_document_id")
+  stateDocument StateDocument @relation(fields: [stateDocumentId], references: [id])
+
+  documentSubmissions DocumentSubmission[]
+}
+
+model DocumentResponsible {
+  id   String    @id @default(cuid())
+  documentTypeId String
+  userId String
+  created_at DateTime @default(now()) @map("created_at")
+}
+
+model DocumentSupervisor {
+  id   String    @id @default(cuid())
+  documentTypeId String
+  userId String
+  created_at DateTime @default(now()) @map("created_at")
+}
+
+model DocumentPeriodicity {
+  id   String    @id @default(cuid())
+  documentTypeId String
+  periodicityId String
+  dateInit DateTime
+  dateEnd DateTime
+  created_at DateTime @default(now()) @map("created_at")
+
+  documentReminders DocumentReminder[]
+}
+
+model DocumentSubmission {
+  id   String    @id @default(cuid())
+  documentTypeId String
+  userId String
+  fileId String
+  created_at DateTime @default(now()) @map("created_at")
+
+  documentType DocumentType @relation(fields: [documentTypeId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+  file Files @relation(fields: [fileId], references: [id])
+
+  documentReviews DocumentReview[]
+}
+
+model DocumentReview {
+  id   String    @id @default(cuid())
+  documentSubmissionId String
+  supervisorId String
+  comment String
+  stateDocumentId Int
+  dateReview DateTime
+  created_at DateTime @default(now()) @map("created_at")
+
+  documentSubmission DocumentSubmission @relation(fields: [documentSubmissionId], references: [id])
+  supervisor User @relation(fields: [supervisorId], references: [id])
+  stateDocument State @relation(fields: [stateDocumentId], references: [id])
+}
+
+model DocumentReminder {
+  id   String    @id @default(cuid())
+  documentPeriodicityId String
+  dateReminder DateTime
+  created_at DateTime @default(now()) @map("created_at")
+  type TypeReminder
+  time String
+  documentPeriodicity DocumentPeriodicity @relation(fields: [documentPeriodicityId], references: [id])
+}
+
+enum TypeReminder {
+  EMAIL
+  SMS
+  PUSH_NOTIFICATION
+}
